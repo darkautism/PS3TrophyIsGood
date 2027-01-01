@@ -62,6 +62,7 @@ namespace PS3TrophyIsGood
             dateTimePicker1.CustomFormat = Properties.strings.DateFormatString;
             copyFrom = new CopyFrom();
             InitializeSpreadsheetMenu();
+            InitializeColumnSorting();
         }
 
         private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
@@ -192,6 +193,7 @@ namespace PS3TrophyIsGood
         {
             EmptyAllComponents();
             listViewEx1.BeginUpdate();
+            SuspendColumnSortForPopulate();
             for (int i = 0; i < tconf.Count; i++)
             {
                 listViewEx1.LargeImageList.Images.Add("", Image.FromFile(path + @"\TROP" + string.Format("{0:000}", tconf[i].id) + ".PNG"));
@@ -236,6 +238,7 @@ namespace PS3TrophyIsGood
 
                 listViewEx1.Items.Add(lvi);
             }
+            ReapplyColumnSortAfterPopulate();
             listViewEx1.EndUpdate();
             CompletionRates();
         }
@@ -361,7 +364,7 @@ namespace PS3TrophyIsGood
             {
                 DateTime selectedDate = Convert.ToDateTime(e.DisplayText);
                 var trophyID = e.Item.ImageIndex;
-                ListViewItem lvi = ((ListView)sender).SelectedItems[0];
+                ListViewItem lvi = e.Item;
                 bool trophyChanged;
                 if (tpsn[trophyID].HasValue)
                 {
@@ -381,6 +384,9 @@ namespace PS3TrophyIsGood
 
         private void listViewEx1_DoubleClick(object sender, EventArgs e)
         {
+            if (listViewEx1.SelectedItems.Count == 0)
+                return;
+
             int trophyID = ((ListView)sender).SelectedItems[0].ImageIndex;// 在這裡imageid其實等於trophy ID   ex 白金0號, 1...
             ListViewItem lvi = ((ListView)sender).SelectedItems[0];
             if (IsTrophySync(trophyID))
@@ -446,6 +452,7 @@ namespace PS3TrophyIsGood
                 dtpForm = new DateTimePickForm(ps3Time);
                 dtpfForInstant = new DateTimePickForm(ps3Time);
 
+                ResetColumnSort();
                 RefreshComponents();
                 isOpen = true;
                 重新整理ToolStripMenuItem.Enabled = true;
@@ -523,6 +530,7 @@ namespace PS3TrophyIsGood
             重新整理ToolStripMenuItem.Enabled = false;
             進階ToolStripMenuItem.Enabled = false;
             isOpen = false;
+            ResetColumnSort();
             EmptyAllComponents();
             if (!string.IsNullOrEmpty(pathTemp))
             {
